@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고등수학 다항식 연산 드릴</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 1.6rem;
+    color: #0f172a;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .control-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .control-group {
+    margin-bottom: 16px;
+  }
+  .control-group:last-child {
+    margin-bottom: 0;
+  }
+  .control-label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .checkbox-item:hover {
+    background: #e2e8f0;
+  }
+  .checkbox-item input {
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    background: white;
+  }
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover {
+    background: var(--primary-hover);
+  }
+  .btn-outline {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover {
+    background: #f1f5f9;
+  }
+  .problem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .problem-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .problem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .badge-expand { background: #dbeafe; color: #1e40af; }
+  .badge-factor { background: #dcfce7; color: #166534; }
+  .badge-var { background: #fef3c7; color: #92400e; }
+  .problem-num {
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .math-expr {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-size: 1.35rem;
+    margin: 12px 0;
+    letter-spacing: 0.5px;
+  }
+  .math-expr sup {
+    font-size: 0.75em;
+  }
+  .answer-toggle {
+    margin-top: 12px;
+  }
+  .answer-box {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+  }
+  .answer-box.show {
+    display: block;
+  }
+  .answer-text {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #0f172a;
+  }
+  .formula-hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>고등수학 다항식 연산 드릴</h1>
+    <p>곱셈공식 · 인수분해 · 곱셈공식의 변형 집중 연습</p>
+  </header>
+
+  <div class="control-panel">
+    <div class="control-group">
+      <span class="control-label">출제 모드 선택 (중복 선택 가능)</span>
+      <div class="checkbox-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="mode-expand" checked> 곱셈공식 (전개)
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="mode-factor" checked> 인수분해
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" id="mode-var" checked> 곱셈공식의 변형
+        </label>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div>
+        <label for="q-count" style="font-weight:600; margin-right:8px;">문항 수:</label>
+        <select id="q-count">
+          <option value="5">5문항</option>
+          <option value="10" selected>10문항</option>
+          <option value="15">15문항</option>
+          <option value="20">20문항</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="toggleAllAnswers()">전체 정답 열기/닫기</button>
+        <button class="btn" onclick="generateProblems()">새 문제 출제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="problem-list" class="problem-list"></div>
+</div>
+
+<script>
+// 깔끔한 정수 난수 생성기 (0 제외)
+function randInt(min, max) {
+  let n = 0;
+  while (n === 0) {
+    n = Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  return n;
+}
+
+// 부호 포맷팅 도우미
+function sNum(n, isFirst = false) {
+  if (isFirst) return n === 1 ? "" : (n === -1 ? "-" : `${n}`);
+  return n > 0 ? ` + ${n}` : ` - ${Math.abs(n)}`;
+}
+function sCoeff(n, varStr, isFirst = false) {
+  if (n === 0) return "";
+  const absN = Math.abs(n);
+  const numPart = absN === 1 ? "" : absN;
+  if (isFirst) {
+    return (n < 0 ? "-" : "") + numPart + varStr;
+  }
+  return (n > 0 ? " + " : " - ") + numPart + varStr;
+}
+
+// 1. 곱셈공식 (전개) 생성기 (공식 1~10 기반)
+function genExpand() {
+  const type = Math.floor(Math.random() * 10) + 1;
+  let q = "", a = "", hint = "";
+
+  switch (type) {
+    case 1: { // (ax ± b)^2
+      const c = randInt(1, 3);
+      const b = randInt(-5, 5);
+      q = `(${sCoeff(c, 'x', true)}${sNum(b)})<sup>2</sup>`;
+      a = `${sCoeff(c*c, 'x<sup>2</sup>', true)}${sCoeff(2*c*b, 'x')}${sNum(b*b)}`;
+      hint = "공식 ① : (a ± b)² = a² ± 2ab + b²";
+      break;
+    }
+    case 2: { // (ax + b)(ax - b)
+      const c = randInt(1, 4);
+      const b = randInt(1, 6);
+      q = `(${sCoeff(c, 'x', true)} + ${b})(${sCoeff(c, 'x', true)} - ${b})`;
+      a = `${sCoeff(c*c, 'x<sup>2</sup>', true)} - ${b*b}`;
+      hint = "공식 ② : (a + b)(a - b) = a² - b²";
+      break;
+    }
+    case 3: { // (x + a)(x + b)
+      const n1 = randInt(-6, 6);
+      const n2 = randInt(-6, 6);
+      q = `(x${sNum(n1)})(x${sNum(n2)})`;
+      a = `x<sup>2</sup>${sCoeff(n1+n2, 'x')}${sNum(n1*n2)}`;
+      hint = "공식 ③ : (x + a)(x + b) = x² + (a + b)x + ab";
+      break;
+    }
+    case 4: { // (ax + b)(cx + d)
+      const c1 = randInt(1, 3), c2 = randInt(1, 3);
+      const n1 = randInt(-4, 4), n2 = randInt(-4, 4);
+      q = `(${sCoeff(c1, 'x', true)}${sNum(n1)})(${sCoeff(c2, 'x', true)}${sNum(n2)})`;
+      a = `${sCoeff(c1*c2, 'x<sup>2</sup>', true)}${sCoeff(c1*n2 + n1*c2, 'x')}${sNum(n1*n2)}`;
+      hint = "공식 ④ : (ax + b)(cx + d) = acx² + (ad + bc)x + bd";
+      break;
+    }
+    case 5: { // (x + a)(x + b)(x + c)
+      const n1 = randInt(-3, 3), n2 = randInt(-3, 3), n3 = randInt(-3, 3);
+      q = `(x${sNum(n1)})(x${sNum(n2)})(x${sNum(n3)})`;
+      const c2 = n1 + n2 + n3;
+      const c1 = n1*n2 + n2*n3 + n3*n1;
+      const c0 = n1*n2*n3;
+      a = `x<sup>3</sup>${sCoeff(c2, 'x<sup>2</sup>')}${sCoeff(c1, 'x')}${sNum(c0)}`;
+      hint = "공식 ⑤ : (x + a)(x + b)(x + c) = x³ + (a+b+c)x² + (ab+bc+ca)x + abc";
+      break;
+    }
+    case 6: { // (x + ay + b)^2
+      const n1 = randInt(-3, 3), n2 = randInt(-3, 3);
+      q = `(x${sCoeff(n1, 'y')}${sNum(n2)})<sup>2</sup>`;
+      a = `x<sup>2</sup>${sCoeff(n1*n1, 'y<sup>2</sup>')}${sNum(n2*n2)}${sCoeff(2*n1, 'xy')}${sCoeff(2*n1*n2, 'y')}${sCoeff(2*n2, 'x')}`;
+      hint = "공식 ⑥ : (a + b + c)² = a² + b² + c² + 2ab + 2bc + 2ca";
+      break;
+    }
+    case 7: { // (x ± a)^3
+      const n = randInt(-4, 4);
+      q = `(x${sNum(n)})<sup>3</sup>`;
+      a = `x<sup>3</sup>${sCoeff(3*n, 'x<sup>2</sup>')}${sCoeff(3*n*n, 'x')}${sNum(n*n*n)}`;
+      hint = "공식 ⑦ : (a ± b)³ = a³ ± 3a²b + 3ab² ± b³";
+      break;
+    }
+    case 8: { // (x ± a)(x^2 ∓ ax + a^2)
+      const n = randInt(-4, 4);
+      q = `(x${sNum(n)})(x<sup>2</sup>${sCoeff(-n, 'x')}${sNum(n*n)})`;
+      a = `x<sup>3</sup>${sNum(n*n*n)}`;
+      hint = "공식 ⑧ : (a ± b)(a² ∓ ab + b²) = a³ ± b³";
+      break;
+    }
+    case 9: { // (x + y + c)(x^2 + y^2 + c^2 - xy - cy - cx)
+      const n = randInt(-2, 2);
+      q = `(x + y${sNum(n)})(x<sup>2</sup> + y<sup>2</sup>${sNum(n*n)} - xy${sCoeff(-n, 'y')}${sCoeff(-n, 'x')})`;
+      a = `x<sup>3</sup> + y<sup>3</sup>${sNum(n*n*n)}${sCoeff(-3*n, 'xy')}`;
+      hint = "공식 ⑨ : (a + b + c)(a² + b² + c² - ab - bc - ca) = a³ + b³ + c³ - 3abc";
+      break;
+    }
+    case 10: { // (x^2 + ax + a^2)(x^2 - ax + a^2)
+      const n = randInt(1, 3);
+      q = `(x<sup>2</sup>${sCoeff(n, 'x')}${sNum(n*n)})(x<sup>2</sup>${sCoeff(-n, 'x')}${sNum(n*n)})`;
+      a = `x<sup>4</sup>${sCoeff(n*n, 'x<sup>2</sup>')}${sNum(Math.pow(n, 4))}`;
+      hint = "공식 ⑩ : (a² + ab + b²)(a² - ab + b²) = a⁴ + a²b² + b⁴";
+      break;
+    }
+  }
+  return { mode: 'expand', badge: '곱셈공식', badgeClass: 'badge-expand', q: `다음을 전개하시오.<br>${q}`, a, hint };
+}
+
+// 2. 인수분해 생성기
+function genFactor() {
+  const type = Math.floor(Math.random() * 8) + 1;
+  let q = "", a = "", hint = "";
+
+  switch (type) {
+    case 1: { // 완전제곱식
+      const c = randInt(1, 3), b = randInt(-5, 5);
+      q = `${sCoeff(c*c, 'x<sup>2</sup>', true)}${sCoeff(2*c*b, 'x')}${sNum(b*b)}`;
+      a = `(${sCoeff(c, 'x', true)}${sNum(b)})<sup>2</sup>`;
+      hint = "공식 ① 역과정 : a² ± 2ab + b² = (a ± b)²";
+      break;
+    }
+    case 2: { // 합차공식
+      const c = randInt(1, 4), b = randInt(1, 7);
+      q = `${sCoeff(c*c, 'x<sup>2</sup>', true)} - ${b*b}`;
+      a = `(${sCoeff(c, 'x', true)} + ${b})(${sCoeff(c, 'x', true)} - ${b})`;
+      hint = "공식 ② 역과정 : a² - b² = (a + b)(a - b)";
+      break;
+    }
+    case 3: { // x^2 + (a+b)x + ab
+      const n1 = randInt(-6, 6), n2 = randInt(-6, 6);
+      q = `x<sup>2</sup>${sCoeff(n1+n2, 'x')}${sNum(n1*n2)}`;
+      a = n1 === n2 ? `(x${sNum(n1)})<sup>2</sup>` : `(x${sNum(n1)})(x${sNum(n2)})`;
+      hint = "공식 ③ 역과정 : x² + (a + b)x + ab = (x + a)(x + b)";
+      break;
+    }
+    case 4: { // acx^2 + (ad+bc)x + bd
+      const c1 = randInt(1, 3), c2 = randInt(1, 3);
+      const n1 = randInt(-4, 4), n2 = randInt(-4, 4);
+      q = `${sCoeff(c1*c2, 'x<sup>2</sup>', true)}${sCoeff(c1*n2 + n1*c2, 'x')}${sNum(n1*n2)}`;
+      a = `(${sCoeff(c1, 'x', true)}${sNum(n1)})(${sCoeff(c2, 'x', true)}${sNum(n2)})`;
+      hint = "공식 ④ 역과정 : acx² + (ad + bc)x + bd = (ax + b)(cx + d)";
+      break;
+    }
+    case 5: { // 세제곱 완전식
+      const n = randInt(-4, 4);
+      q = `x<sup>3</sup>${sCoeff(3*n, 'x<sup>2</sup>')}${sCoeff(3*n*n, 'x')}${sNum(n*n*n)}`;
+      a = `(x${sNum(n)})<sup>3</sup>`;
+      hint = "공식 ⑦ 역과정 : a³ ± 3a²b + 3ab² ± b³ = (a ± b)³";
+      break;
+    }
+    case 6: { // a^3 ± b^3
+      const n = randInt(-4, 4);
+      q = `x<sup>3</sup>${sNum(n*n*n)}`;
+      a = `(x${sNum(n)})(x<sup>2</sup>${sCoeff(-n, 'x')}${sNum(n*n)})`;
+      hint = "공식 ⑧ 역과정 : a³ ± b³ = (a ± b)(a² ∓ ab + b²)";
+      break;
+    }
+    case 7: { // 보기차식 (a^4 + a^2b^2 + b^4)
+      const n = randInt(1, 3);
+      q = `x<sup>4</sup>${sCoeff(n*n, 'x<sup>2</sup>')}${sNum(Math.pow(n, 4))}`;
+      a = `(x<sup>2</sup>${sCoeff(n, 'x')}${sNum(n*n)})(x<sup>2</sup>${sCoeff(-n, 'x')}${sNum(n*n)})`;
+      hint = "공식 ⑩ 역과정 : a⁴ + a²b² + b⁴ = (a² + ab + b²)(a² - ab + b²)";
+      break;
+    }
+    case 8: { // a^3 + b^3 + c^3 - 3abc
+      const n = randInt(-2, 2);
+      q = `x<sup>3</sup> + y<sup>3</sup>${sNum(n*n*n)}${sCoeff(-3*n, 'xy')}`;
+      a = `(x + y${sNum(n)})(x<sup>2</sup> + y<sup>2</sup>${sNum(n*n)} - xy${sCoeff(-n, 'y')}${sCoeff(-n, 'x')})`;
+      hint = "공식 ⑨ 역과정 : a³ + b³ + c³ - 3abc = (a + b + c)(a² + b² + c² - ab - bc - ca)";
+      break;
+    }
+  }
+  return { mode: 'factor', badge: '인수분해', badgeClass: 'badge-factor', q: `다음을 인수분해하시오.<br>${q}`, a, hint };
+}
+
+// 3. 곱셈공식의 변형 생성기 (공식 1, 6, 7, 8, 11 응용)
+function genVariation() {
+  const type = Math.floor(Math.random() * 6) + 1;
+  let q = "", a = "", hint = "";
+
+  switch (type) {
+    case 1: { // a+b, ab -> a^2 + b^2
+      const sum = randInt(-6, 6);
+      const prod = randInt(-5, 5);
+      const ans = sum * sum - 2 * prod;
+      q = `a + b = ${sum}, ab = ${prod} 일 때, a<sup>2</sup> + b<sup>2</sup>의 값은?`;
+      a = `${ans}`;
+      hint = "변형 공식 : a² + b² = (a + b)² - 2ab";
+      break;
+    }
+    case 2: { // a-b, ab -> a^2 + b^2
+      const diff = randInt(-6, 6);
+      const prod = randInt(-5, 5);
+      const ans = diff * diff + 2 * prod;
+      q = `a - b = ${diff}, ab = ${prod} 일 때, a<sup>2</sup> + b<sup>2</sup>의 값은?`;
+      a = `${ans}`;
+      hint = "변형 공식 : a² + b² = (a - b)² + 2ab";
+      break;
+    }
+    case 3: { // x + 1/x -> x^2 + 1/x^2
+      const k = randInt(-5, 5);
+      if (Math.abs(k) < 2) return genVariation(); // 너무 단순한 1 제외
+      const ans = k * k - 2;
+      q = `x + <sup>1</sup>&frasl;<sub>x</sub> = ${k} 일 때, x<sup>2</sup> + <sup>1</sup>&frasl;<sub>x<sup>2</sup></sub>의 값은?`;
+      a = `${ans}`;
+      hint = "분수꼴 변형 : x² + 1/x² = (x + 1/x)² - 2";
+      break;
+    }
+    case 4: { // a+b, ab -> a^3 + b^3
+      const sum = randInt(-4, 4);
+      const prod = randInt(-3, 3);
+      const ans = Math.pow(sum, 3) - 3 * prod * sum;
+      q = `a + b = ${sum}, ab = ${prod} 일 때, a<sup>3</sup> + b<sup>3</sup>의 값은?`;
+      a = `${ans}`;
+      hint = "세제곱 변형 : a³ + b³ = (a + b)³ - 3ab(a + b)";
+      break;
+    }
+    case 5: { // a+b+c, ab+bc+ca -> a^2+b^2+c^2
+      const s1 = randInt(-5, 5);
+      const s2 = randInt(-4, 4);
+      const ans = s1 * s1 - 2 * s2;
+      q = `a + b + c = ${s1}, ab + bc + ca = ${s2} 일 때, a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup>의 값은?`;
+      a = `${ans}`;
+      hint = "공식 ⑥ 변형 : a² + b² + c² = (a + b + c)² - 2(ab + bc + ca)";
+      break;
+    }
+    case 6: { // 공식 11번: a-b, b-c 주어질 때 a^2 + b^2 + c^2 - ab - bc - ca
+      const d1 = randInt(-4, 4); // a - b
+      const d2 = randInt(-4, 4); // b - c
+      const d3 = -(d1 + d2);     // c - a
+      const ans = (d1*d1 + d2*d2 + d3*d3) / 2; // 항상 정수
+      q = `a - b = ${d1}, b - c = ${d2} 일 때, a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> - ab - bc - ca의 값은?`;
+      a = `${ans}`;
+      hint = "공식 ⑪ : ½ {(a - b)² + (b - c)² + (c - a)²} 이용 (단, c - a = -(a - b) - (b - c))";
+      break;
+    }
+  }
+  return { mode: 'var', badge: '곱셈공식 변형', badgeClass: 'badge-var', q, a, hint };
+}
+
+function generateProblems() {
+  const useExpand = document.getElementById('mode-expand').checked;
+  const useFactor = document.getElementById('mode-factor').checked;
+  const useVar = document.getElementById('mode-var').checked;
+
+  const generators = [];
+  if (useExpand) generators.push(genExpand);
+  if (useFactor) generators.push(genFactor);
+  if (useVar) generators.push(genVariation);
+
+  if (generators.length === 0) {
+    alert("최소 한 가지 이상의 출제 모드를 선택해 주세요.");
+    return;
+  }
+
+  const count = parseInt(document.getElementById('q-count').value, 10);
+  const listEl = document.getElementById('problem-list');
+  listEl.innerHTML = "";
+
+  for (let i = 1; i <= count; i++) {
+    const randGen = generators[Math.floor(Math.random() * generators.length)];
+    const item = randGen();
+
+    const card = document.createElement('div');
+    card.className = 'problem-card';
+    card.innerHTML = `
+      <div class="problem-header">
+        <span class="problem-num">문제 ${i}</span>
+        <span class="badge ${item.badgeClass}">${item.badge}</span>
+      </div>
+      <div class="math-expr">${item.q}</div>
+      <div class="answer-toggle">
+        <button class="btn btn-outline" style="padding:6px 12px; font-size:0.85rem;" onclick="toggleSingleAnswer(this)">정답 및 풀이 보기</button>
+      </div>
+      <div class="answer-box">
+        <div class="answer-text">정답: ${item.a}</div>
+        <div class="formula-hint">${item.hint}</div>
+      </div>
+    `;
+    listEl.appendChild(card);
+  }
+}
+
+function toggleSingleAnswer(btn) {
+  const box = btn.parentElement.nextElementSibling;
+  const isShown = box.classList.toggle('show');
+  btn.textContent = isShown ? "정답 숨기기" : "정답 및 풀이 보기";
+}
+
+let allShown = false;
+function toggleAllAnswers() {
+  const boxes = document.querySelectorAll('.answer-box');
+  const btns = document.querySelectorAll('.answer-toggle button');
+  allShown = !allShown;
+  boxes.forEach(box => {
+    if (allShown) box.classList.add('show');
+    else box.classList.remove('show');
+  });
+  btns.forEach(btn => {
+    btn.textContent = allShown ? "정답 숨기기" : "정답 및 풀이 보기";
+  });
+}
+
+// 초기 실행 시 10문제 자동 생성
+window.onload = generateProblems;
+</script>
+
+</body>
+</html>
